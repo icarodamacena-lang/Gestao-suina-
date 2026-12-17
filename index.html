@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5b3a">
+<title>Gestão Suína</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#1f5b3a;--green2:#2f8052;--bg:#f4f7f3;--card:#fff;--ink:#1e2a22;--muted:#69766d;--line:#e2e9e2;--red:#b64242;--gold:#a66a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--green),#347b4d);color:white;padding:20px 17px 18px;border-radius:0 0 22px 22px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.sub{opacity:.85;font-size:12px;margin-top:3px}
+.pill{font-size:11px;background:#ffffff20;padding:6px 9px;border-radius:20px}
+main{max-width:850px;margin:auto;padding:15px 14px 90px}
+nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--muted);padding:10px 13px;border-radius:22px;font-weight:650}
+nav button.active{background:var(--green);color:white;border-color:var(--green)}
+h2{font-size:18px;margin:12px 0}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px}.stat em{font-style:normal;color:var(--green);font-size:11px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+button,.btn{cursor:pointer;font:inherit}.action{border:0;background:#e6f0e8;color:var(--green);border-radius:12px;padding:13px 10px;font-weight:700}
+.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700}.secondary{background:white;border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--ink);font-weight:650}
+.danger{color:var(--red);background:#fff0f0;border:1px solid #f3dada;border-radius:9px;padding:7px 10px}
+.item{margin:9px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}.item b{display:block}.muted{color:var(--muted);font-size:12px;margin-top:3px}.tag{font-size:11px;background:#edf4ee;color:var(--green);padding:4px 8px;border-radius:20px;display:inline-block}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e1d9;border-radius:10px;background:white;font:inherit;color:var(--ink);margin:5px 0 12px}
+label{font-size:12px;font-weight:700;color:#526157}form .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form-actions{display:flex;gap:8px;justify-content:flex-end}
+.empty{text-align:center;padding:26px 12px;color:var(--muted)}.hidden{display:none!important}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.notice{background:#fff8e8;border:1px solid #f0dfb7;color:#765216;border-radius:12px;padding:11px;font-size:12px;line-height:1.45;margin:12px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+dialog{border:0;border-radius:18px;width:min(94%,520px);padding:18px;box-shadow:0 15px 50px #0003;max-height:90vh;overflow:auto}dialog::backdrop{background:#14251acc}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="head"><div><div class="brand">🐷 Gestão Suína</div><div class="sub">Controle simples da criação, do nascimento à venda</div></div><span class="pill" id="connection">● Offline pronto</span></div></header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="inicio">Visão geral</button><button data-tab="animais">Animais</button><button data-tab="racao">Alimentação</button><button data-tab="reproducao">Reprodução</button><button data-tab="despesas">Despesas</button><button data-tab="vendas">Vendas</button><button data-tab="dados">Dados e backup</button>
+</nav>
+<section id="inicio">
+<h2>Resumo da criação</h2>
+<div class="grid">
+<div class="stat"><small>Animais ativos</small><strong id="sAtivos">0</strong><em>cadastrados</em></div>
+<div class="stat"><small>Matrizes</small><strong id="sMatrizes">0</strong><em>reprodução</em></div>
+<div class="stat"><small>Gastos registrados</small><strong id="sGastos">R$ 0,00</strong><em>despesas + ração</em></div>
+<div class="stat"><small>Vendas registradas</small><strong id="sVendas">R$ 0,00</strong><em>valor bruto</em></div>
+</div>
+<div class="panel" style="margin-top:12px"><h3>Resultado registrado</h3><strong style="font-size:25px" id="sResultado">R$ 0,00</strong><div class="muted">Vendas menos despesas e compras lançadas. Não representa lucro contábil completo se houver custos ainda não cadastrados.</div></div>
+<h2>Ações rápidas</h2><div class="actions">
+<button class="action" onclick="openForm('animal')">＋ Cadastrar animal</button><button class="action" onclick="openForm('racao')">＋ Registrar ração</button><button class="action" onclick="openForm('despesa')">＋ Nova despesa</button><button class="action" onclick="openForm('venda')">＋ Registrar venda</button>
+</div>
+<div class="notice">🔒 Os registros ficam salvos neste aparelho. Faça backup regularmente em “Dados e backup”. Para compartilhar entre seu celular e o do seu pai, será necessário configurar a sincronização online em uma próxima etapa.</div>
+<h2>Atividade recente</h2><div id="recentes"></div>
+</section>
+<section id="animais" class="hidden"><div class="head" style="color:var(--ink)"><h2>Cadastro de animais</h2><button class="primary" onclick="openForm('animal')">＋ Novo</button></div><input id="buscaAnimal" placeholder="Buscar por número, nome ou raça..." oninput="renderAnimals()"><div id="listaAnimais"></div></section>
+<section id="racao" class="hidden"><div class="head" style="color:var(--ink)"><h2>Alimentação</h2><button class="primary" onclick="openForm('racao')">＋ Registrar</button></div><div class="notice">Registre o consumo e o custo correspondente. Nesta versão inicial, o lançamento é contabilizado como despesa de alimentação; não há controle de estoque para evitar baixa duplicada.</div><div id="listaRacao"></div></section>
+<section id="reproducao" class="hidden"><div class="head" style="color:var(--ink)"><h2>Reprodução e partos</h2><button class="primary" onclick="openForm('parto')">＋ Registrar parto</button></div><button class="secondary" onclick="openForm('cobertura')">＋ Registrar cobertura</button><div id="listaRepro"></div></section>
+<section id="despesas" class="hidden"><div class="head" style="color:var(--ink)"><h2>Despesas</h2><button class="primary" onclick="openForm('despesa')">＋ Nova</button></div><div id="listaDespesas"></div></section>
+<section id="vendas" class="hidden"><div class="head" style="color:var(--ink)"><h2>Vendas</h2><button class="primary" onclick="openForm('venda')">＋ Nova venda</button></div><div id="listaVendas"></div></section>
+<section id="dados" class="hidden"><h2>Dados e segurança</h2><div class="panel"><h3>Backup dos registros</h3><p class="muted">Exporte um arquivo de backup e guarde em local seguro. Para restaurar em outro aparelho, importe esse arquivo.</p><div class="toolbar"><button class="primary" onclick="backup()">Exportar backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importar backup</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></div></div><div class="panel" style="margin-top:10px"><h3>Privacidade</h3><p class="muted">Os dados ficam no armazenamento do navegador deste aparelho. Não compartilhe o aparelho desbloqueado. Apagar os dados do navegador pode apagar os registros se não houver backup.</p></div><div class="panel" style="margin-top:10px"><h3>Sobre esta versão</h3><p class="muted">Versão inicial offline. Sincronização entre usuários, contas individuais, fotos na nuvem, relatórios avançados e estoque serão implementados em etapas posteriores.</p><button class="danger" onclick="clearAll()">Apagar todos os dados deste aparelho</button></div></section>
+<footer>Gestão Suína • Versão inicial 0.1 • Seus dados são seus</footer>
+</main>
+<dialog id="modal"><h3 id="modalTitle">Novo registro</h3><form id="form" onsubmit="saveForm(event)"><div id="fields"></div><div class="form-actions"><button type="button" class="secondary" onclick="modal.close()">Cancelar</button><button class="primary" type="submit">Salvar registro</button></div></form></dialog>
+<script>
+const KEY='gestaoSuina_v1';
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{animals:[],feed:[],expenses:[],sales:[],births:[],matings:[]}}catch(e){return {animals:[],feed:[],expenses:[],sales:[],births:[],matings:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function animalName(id){let a=db.animals.find(x=>x.id===id);return a?a.code+' - '+a.name:'Não vinculado'}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));render()});
+function showList(id,arr,empty,make){document.getElementById(id).innerHTML=arr.length?arr.slice().reverse().map(make).join(''):`<div class="empty">${empty}</div>`}
+function render(){
+let active=db.animals.filter(a=>a.status==='Ativo');let expenses=db.expenses.reduce((s,x)=>s+ +x.amount,0)+db.feed.reduce((s,x)=>s+ +x.cost,0)+db.animals.reduce((s,x)=>s+ +x.price,0);let sales=db.sales.reduce((s,x)=>s+ +x.amount,0);
+sAtivos.textContent=active.length;sMatrizes.textContent=active.filter(a=>a.category==='Matriz').length;sGastos.textContent=money(expenses);sVendas.textContent=money(sales);sResultado.textContent=money(sales-expenses);
+showList('listaAnimais',db.animals,'Nenhum animal cadastrado.',a=>`<div class="item"><div><b>${esc(a.code)} · ${esc(a.name)}</b><div class="muted">${esc(a.category)} • ${esc(a.sex)} • ${esc(a.breed||'Raça não informada')} • ${esc(a.status)}</div><div class="muted">Compra: ${money(a.price)} ${a.weight?' • Peso: '+esc(a.weight)+' kg':''}</div></div><button class="danger" onclick="removeItem('animals','${a.id}')">Excluir</button></div>`);
+let q=(buscaAnimal?.value||'').toLowerCase();if(document.getElementById('listaAnimais')){document.getElementById('listaAnimais').innerHTML=db.animals.filter(a=>(a.code+' '+a.name+' '+a.breed).toLowerCase().includes(q)).map(a=>`<div class="item"><div><b>${esc(a.code)} · ${esc(a.name)}</b><div class="muted">${esc(a.category)} • ${esc(a.sex)} • ${esc(a.breed||'Raça não informada')} • ${esc(a.status)}</div><div class="muted">Compra: ${money(a.price)} ${a.weight?' • Peso: '+esc(a.weight)+' kg':''}</div></div><button class="danger" onclick="removeItem('animals','${a.id}')">Excluir</button></div>`).join('')||'<div class="empty">Nenhum animal encontrado.</div>'}
+showList('listaRacao',db.feed,'Nenhuma alimentação registrada.',x=>`<div class="item"><div><b>${esc(x.type)} • ${money(x.cost)}</b><div class="muted">${esc(x.date)} • ${esc(x.qty)} kg • ${esc(x.target||'Lote não informado')}</div></div><button class="danger" onclick="removeItem('feed','${x.id}')">Excluir</button></div>`);
+showList('listaDespesas',db.expenses,'Nenhuma despesa registrada.',x=>`<div class="item"><div><b>${esc(x.category)} • ${money(x.amount)}</b><div class="muted">${esc(x.date)} • ${esc(x.description)}</div></div><button class="danger" onclick="removeItem('expenses','${x.id}')">Excluir</button></div>`);
+showList('listaVendas',db.sales,'Nenhuma venda registrada.',x=>`<div class="item"><div><b>${esc(x.animalLabel)} • ${money(x.amount)}</b><div class="muted">${esc(x.date)} • ${esc(x.buyer||'Comprador não informado')} • ${esc(x.payment)}</div></div><button class="danger" onclick="removeItem('sales','${x.id}')">Excluir</button></div>`);
+let repro=[...db.births.map(x=>({...x,kind:'Parto'})),...db.matings.map(x=>({...x,kind:'Cobertura'}))].sort((a,b)=>a.date.localeCompare(b.date));
+showList('listaRepro',repro,'Nenhum registro reprodutivo.',x=>`<div class="item"><div><b>${x.kind} • ${esc(animalName(x.mother||x.sow))}</b><div class="muted">${esc(x.date)} ${x.kind==='Parto'?'• '+x.live+' vivos, '+x.dead+' mortos':'• Reprodutor: '+esc(animalName(x.boar))}</div></div></div>`);
+let recent=[...db.expenses.map(x=>({...x,label:'Despesa',value:-x.amount})),...db.sales.map(x=>({...x,label:'Venda',value:x.amount})),...db.births.map(x=>({...x,label:'Parto',value:0}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+showList('recentes',recent,'Seus registros recentes aparecerão aqui.',x=>`<div class="item"><div><b>${x.label}</b><div class="muted">${esc(x.date)} • ${esc(x.description||x.animalLabel||'Registro')}</div></div><b>${x.value?money(x.value):''}</b></div>`);
+}
+function renderAnimals(){render()}
+function removeItem(collection,id){if(confirm('Excluir este registro? Esta ação não pode ser desfeita. Faça backup antes.')){db[collection]=db[collection].filter(x=>x.id!==id);persist()}}
+const animalOpts=()=>'<option value="">Não vincular</option>'+db.animals.map(a=>`<option value="${a.id}">${esc(a.code)} - ${esc(a.name)}</option>`).join('');
+function field(label,name,type='text',required=false,extra=''){return `<label>${label}</label><input name="${name}" type="${type}" ${required?'required':''} ${extra}>`}
+function select(label,name,options,required=false){return `<label>${label}</label><select name="${name}" ${required?'required':''}>${options}</select>`}
+function openForm(type){
+let f='',title='';
+if(type==='animal'){title='Cadastrar animal';f=field('Nome ou apelido','name','text',true)+field('Número / identificação','code','text',true,'placeholder="Ex.: P-001"')+`<div class="row">${select('Sexo','sex','<option>Macho</option><option>Fêmea</option>')}${select('Categoria','category','<option>Leitão</option><option>Leitoa</option><option>Engorda</option><option>Matriz</option><option>Reprodutor</option>')}</div>`+field('Raça','breed')+`<div class="row">${field('Nascimento','birth','date')}${field('Data de compra','date','date')}</div>`+`<div class="row">${field('Valor pago (R$)','price','number',false,'step="0.01" min="0"')}${field('Peso atual (kg)','weight','number',false,'step="0.1" min="0"')}</div>`+select('Situação','status','<option>Ativo</option><option>Vendido</option><option>Morto</option><option>Transferido</option>')+select('Mãe','mother',animalOpts())+select('Pai','father',animalOpts())+`<label>Observações</label><textarea name="notes"></textarea>`}
+if(type==='racao'){title='Registrar alimentação';f=field('Data','date','date',true,`value="${today()}"`)+field('Tipo / nome da ração','type','text',true)+`<div class="row">${field('Quantidade fornecida (kg)','qty','number',true,'step="0.1" min="0"')}${field('Custo total (R$)','cost','number',true,'step="0.01" min="0"')}</div>`+field('Animal ou lote','target')+field('Observações','notes')}
+if(type==='despesa'){title='Registrar despesa';f=field('Data','date','date',true,`value="${today()}"`)+select('Categoria','category','<option>Medicamentos</option><option>Vacinas</option><option>Veterinário</option><option>Transporte</option><option>Mão de obra</option><option>Manutenção</option><option>Instalações</option><option>Outras</option>')+field('Valor (R$)','amount','number',true,'step="0.01" min="0"')+field('Descrição','description','text',true)+select('Animal relacionado (opcional)','animal',animalOpts())}
+if(type==='venda'){title='Registrar venda';f=field('Data','date','date',true,`value="${today()}"`)+select('Animal vendido','animal',animalOpts(),true)+field('Valor total (R$)','amount','number',true,'step="0.01" min="0"')+field('Peso na venda (kg)','weight','number',false,'step="0.1" min="0"')+field('Comprador','buyer')+select('Pagamento','payment','<option>À vista</option><option>A prazo</option><option>Parcial</option>')}
+if(type==='parto'){title='Registrar parto';f=field('Data do parto','date','date',true,`value="${today()}"`)+select('Matriz','mother',animalOpts(),true)+`<div class="row">${field('Leitões vivos','live','number',true,'min="0"')}${field('Leitões mortos','dead','number',true,'min="0"')}</div>`+field('Observações','notes')}
+if(type==='cobertura'){title='Registrar cobertura';f=field('Data da cobertura','date','date',true,`value="${today()}"`)+select('Matriz','sow',animalOpts(),true)+select('Reprodutor','boar',animalOpts(),true)+field('Observações','notes')}
+document.getElementById('modalTitle').textContent=title;document.getElementById('fields').innerHTML=f;document.getElementById('form').dataset.type=type;modal.showModal()
+}
+function saveForm(e){e.preventDefault();let type=e.target.dataset.type;let d=Object.fromEntries(new FormData(e.target).entries());d.id=crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+if(type==='animal'){if(db.animals.some(a=>a.code.toLowerCase()===d.code.toLowerCase())){alert('Já existe um animal com essa identificação.');return}d.price=+d.price||0;d.weight=+d.weight||0;db.animals.push(d)}
+if(type==='racao'){d.qty=+d.qty;d.cost=+d.cost;db.feed.push(d)}
+if(type==='despesa'){d.amount=+d.amount;db.expenses.push(d)}
+if(type==='venda'){d.amount=+d.amount;let a=db.animals.find(x=>x.id===d.animal);d.animalLabel=a?a.code+' - '+a.name:'Animal não identificado';if(a)a.status='Vendido';db.sales.push(d)}
+if(type==='parto'){d.live=+d.live;d.dead=+d.dead;db.births.push(d)}
+if(type==='cobertura')db.matings.push(d);
+modal.close();e.target.reset();persist();alert('Registro salvo neste aparelho.')}
+function backup(){let blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-gestao-suina-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);let d=x.data||x;if(!d.animals||!d.expenses||!d.sales)throw Error();if(!confirm('Importar este backup substituirá os dados atuais deste aparelho. Continuar?'))return;db={animals:d.animals||[],feed:d.feed||[],expenses:d.expenses||[],sales:d.sales||[],births:d.births||[],matings:d.matings||[]};persist();alert('Backup restaurado.')}catch(err){alert('Arquivo inválido ou incompatível.')}e.target.value=''};r.readAsText(file)}
+function clearAll(){if(confirm('Tem certeza? Todos os registros locais serão apagados. Exporte um backup antes.')){localStorage.removeItem(KEY);db=load();render()}}
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+window.addEventListener('online',()=>connection.textContent='● Conectado');window.addEventListener('offline',()=>connection.textContent='● Offline pronto');
+render();
+</script></body></html>
